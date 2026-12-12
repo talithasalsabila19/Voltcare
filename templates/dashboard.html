@@ -1,0 +1,176 @@
+{% extends "base_app.html" %}
+{% from "_icons.html" import icon %}
+
+{% block title %}Dashboard — VoltCare{% endblock %}
+{% block breadcrumb %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <p class="section-eyebrow">Ringkasan Sistem</p>
+        <h1>Dashboard Diagnostik VoltCare</h1>
+        <p>Pantau ringkasan pengujian baterai, distribusi kategori penurunan, dan akses cepat simulasi Fuzzy Mamdani.</p>
+    </div>
+    <a href="{{ url_for('analyze_form') }}" class="btn btn-primary">
+        {{ icon("analyze") }}
+        <span>Analisis Baru</span>
+    </a>
+</div>
+
+<section class="kpi-grid" aria-label="Indikator Utama">
+    <div class="kpi-card">
+        <div class="kpi-top">
+            <span>Total Pengujian</span>
+            {{ icon("layers") }}
+        </div>
+        <div class="kpi-value">{{ stats.total }}</div>
+        <div class="kpi-foot">Tersimpan dalam riwayat lokal</div>
+    </div>
+
+    <div class="kpi-card">
+        <div class="kpi-top">
+            <span>Rata-rata Penurunan</span>
+            {{ icon("analyze") }}
+        </div>
+        <div class="kpi-value">{{ "%.1f"|format(stats.avg_degradation) }}%</div>
+        <div class="kpi-foot">Akumulasi seluruh pengujian</div>
+    </div>
+
+    <div class="kpi-card">
+        <div class="kpi-top">
+            <span>Status Terakhir</span>
+            {{ icon("check") }}
+        </div>
+        <div class="kpi-value">
+            {% if stats.latest %}
+                {{ "%.1f"|format(stats.latest.output_value) }}%
+            {% else %}
+                --
+            {% endif %}
+        </div>
+        <div class="kpi-foot">
+            {% if stats.latest %}
+                {{ stats.latest.device_label }} ({{ stats.latest.category }})
+            {% else %}
+                Belum ada pengujian
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="kpi-card">
+        <div class="kpi-top">
+            <span>Basis Aturan</span>
+            {{ icon("method") }}
+        </div>
+        <div class="kpi-value">{{ rule_count }}</div>
+        <div class="kpi-foot">Aturan IF-THEN Mamdani</div>
+    </div>
+</section>
+
+<div class="grid-asym">
+    <section class="card">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
+            <div>
+                <h2 class="card-title">Pengujian Terbaru</h2>
+                <p class="card-subtitle" style="margin-bottom: 0;">Riwayat analisis baterai yang baru dijalankan.</p>
+            </div>
+            <a href="{{ url_for('history') }}" class="btn btn-secondary btn-sm">Lihat Semua</a>
+        </div>
+
+        {% if recent_analyses %}
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Perangkat</th>
+                            <th>Suhu</th>
+                            <th>Usia</th>
+                            <th>Siklus</th>
+                            <th>Hasil</th>
+                            <th>Kategori</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in recent_analyses %}
+                            <tr>
+                                <td>
+                                    <strong>{{ item.device_label }}</strong>
+                                    <div style="font-size: 12px; color: var(--muted);">{{ item.created_at }}</div>
+                                </td>
+                                <td class="mono">{{ "%.1f"|format(item.temperature) }}&deg;C</td>
+                                <td class="mono">{{ "%.1f"|format(item.battery_age) }} thn</td>
+                                <td class="mono">{{ "%.0f"|format(item.charging_cycles) }}</td>
+                                <td class="mono"><strong>{{ "%.2f"|format(item.output_value) }}%</strong></td>
+                                <td>
+                                    <span class="badge badge-{{ item.category|lower }}">
+                                        <span class="status-dot"></span>
+                                        {{ item.category }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('result_detail', analysis_id=item.id) }}" class="btn btn-ghost btn-sm">Detail</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div style="padding: 28px; text-align: center; background: var(--bg); border: 1px dashed var(--border-strong); border-radius: var(--radius-md);">
+                <p style="margin: 0 0 12px; color: var(--muted);">Belum ada riwayat analisis tersimpan.</p>
+                <a href="{{ url_for('analyze_form') }}" class="btn btn-primary btn-sm">Jalankan Pengujian Pertama</a>
+            </div>
+        {% endif %}
+    </section>
+
+    <aside style="display: grid; gap: 20px; align-content: start;">
+        <section class="card">
+            <h2 class="card-title">Simulasi Cepat</h2>
+            <p class="card-subtitle">Uji sistem menggunakan skenario standar dari dokumentasi penelitian.</p>
+            <div style="display: grid; gap: 10px;">
+                <a href="{{ url_for('analyze_form', preset='baik') }}" class="telemetry-row">
+                    <div>
+                        <strong style="display: block; font-size: 14px;">Skenario Kondisi Baik</strong>
+                        <span style="font-size: 12px; color: var(--muted);">25&deg;C &bull; 0.5 thn &bull; 20% &bull; 100 siklus</span>
+                    </div>
+                    <span class="badge badge-rendah">Rendah</span>
+                </a>
+                <a href="{{ url_for('analyze_form', preset='sedang') }}" class="telemetry-row">
+                    <div>
+                        <strong style="display: block; font-size: 14px;">Skenario Kondisi Sedang</strong>
+                        <span style="font-size: 12px; color: var(--muted);">33&deg;C &bull; 2 thn &bull; 55% &bull; 600 siklus</span>
+                    </div>
+                    <span class="badge badge-sedang">Sedang</span>
+                </a>
+                <a href="{{ url_for('analyze_form', preset='buruk') }}" class="telemetry-row">
+                    <div>
+                        <strong style="display: block; font-size: 14px;">Skenario Kondisi Buruk</strong>
+                        <span style="font-size: 12px; color: var(--muted);">45&deg;C &bull; 4 thn &bull; 90% &bull; 1300 siklus</span>
+                    </div>
+                    <span class="badge badge-tinggi">Tinggi</span>
+                </a>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2 class="card-title">Distribusi Kategori</h2>
+            <p class="card-subtitle">Proporsi hasil analisis berdasarkan tingkat penurunan.</p>
+            <div style="display: grid; gap: 10px; font-size: 13px;">
+                <div style="display: flex; justify-content: space-between;">
+                    <span>Rendah (0–40%)</span>
+                    <strong class="mono">{{ stats.low_count }}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span>Sedang (&gt;40–70%)</span>
+                    <strong class="mono">{{ stats.medium_count }}</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span>Tinggi (&gt;70–100%)</span>
+                    <strong class="mono">{{ stats.high_count }}</strong>
+                </div>
+            </div>
+        </section>
+    </aside>
+</div>
+{% endblock %}

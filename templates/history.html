@@ -1,0 +1,102 @@
+{% extends "base_app.html" %}
+{% from "_icons.html" import icon %}
+
+{% block title %}Riwayat Pengujian — VoltCare{% endblock %}
+{% block breadcrumb %}Riwayat Pengujian{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <p class="section-eyebrow">Log Diagnostik</p>
+        <h1>Riwayat Pengujian Baterai</h1>
+        <p>Tinjau, bandingkan, dan kelola seluruh hasil analisis Fuzzy Mamdani yang tersimpan.</p>
+    </div>
+    {% if analyses %}
+        <form action="{{ url_for('remove_all_history') }}" method="post" onsubmit="return confirm('Hapus seluruh riwayat pengujian?');">
+            <button type="submit" class="btn btn-danger-outline btn-sm">
+                {{ icon("trash") }}
+                <span>Bersihkan Riwayat</span>
+            </button>
+        </form>
+    {% endif %}
+</div>
+
+<div class="preset-bar">
+    <div style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600;">
+        <span>Filter Kategori:</span>
+    </div>
+    <div class="preset-buttons">
+        <a href="{{ url_for('history') }}" class="btn btn-sm {{ 'btn-primary' if not selected_category else 'btn-secondary' }}">
+            Semua ({{ stats.total }})
+        </a>
+        <a href="{{ url_for('history', kategori='Rendah') }}" class="btn btn-sm {{ 'btn-primary' if selected_category == 'Rendah' else 'btn-secondary' }}">
+            Rendah ({{ stats.low_count }})
+        </a>
+        <a href="{{ url_for('history', kategori='Sedang') }}" class="btn btn-sm {{ 'btn-primary' if selected_category == 'Sedang' else 'btn-secondary' }}">
+            Sedang ({{ stats.medium_count }})
+        </a>
+        <a href="{{ url_for('history', kategori='Tinggi') }}" class="btn btn-sm {{ 'btn-primary' if selected_category == 'Tinggi' else 'btn-secondary' }}">
+            Tinggi ({{ stats.high_count }})
+        </a>
+    </div>
+</div>
+
+<section class="card">
+    {% if analyses %}
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Perangkat</th>
+                        <th>Suhu</th>
+                        <th>Usia</th>
+                        <th>Penggunaan</th>
+                        <th>Siklus</th>
+                        <th>Penurunan</th>
+                        <th>Kategori</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in analyses %}
+                        <tr>
+                            <td class="mono">#{{ item.id }}</td>
+                            <td>
+                                <strong>{{ item.device_label }}</strong>
+                                <div style="font-size: 12px; color: var(--muted);">{{ item.created_at }}</div>
+                            </td>
+                            <td class="mono">{{ "%.1f"|format(item.temperature) }}&deg;C</td>
+                            <td class="mono">{{ "%.1f"|format(item.battery_age) }} thn</td>
+                            <td class="mono">{{ "%.0f"|format(item.usage_intensity) }}%</td>
+                            <td class="mono">{{ "%.0f"|format(item.charging_cycles) }}</td>
+                            <td class="mono"><strong>{{ "%.2f"|format(item.output_value) }}%</strong></td>
+                            <td>
+                                <span class="badge badge-{{ item.category|lower }}">
+                                    <span class="status-dot"></span>
+                                    {{ item.category }}
+                                </span>
+                            </td>
+                            <td>
+                                <div style="display: flex; gap: 6px;">
+                                    <a href="{{ url_for('result_detail', analysis_id=item.id) }}" class="btn btn-secondary btn-sm">Detail</a>
+                                    <form action="{{ url_for('remove_history_item', analysis_id=item.id) }}" method="post">
+                                        <button type="submit" class="btn btn-ghost btn-sm" aria-label="Hapus item #{{ item.id }}">
+                                            {{ icon("trash") }}
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div style="padding: 36px; text-align: center;">
+            <p style="margin: 0 0 14px; color: var(--muted);">Tidak ada data pengujian pada filter ini.</p>
+            <a href="{{ url_for('analyze_form') }}" class="btn btn-primary">Mulai Analisis Baru</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

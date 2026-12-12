@@ -1,0 +1,240 @@
+{% from "_icons.html" import icon %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoltCare — Sistem Identifikasi Penurunan Kinerja Baterai Smartphone</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="landing-nav-wrap">
+        <div class="container">
+            <nav class="landing-nav" aria-label="Navigasi Landing Page">
+                <a class="brand" href="{{ url_for('landing') }}">
+                    <span class="brand-mark">{{ icon("logo") }}</span>
+                    <span>
+                        VoltCare
+                        <span class="brand-sub">Fuzzy Mamdani Diagnostics</span>
+                    </span>
+                </a>
+
+                <div class="landing-links">
+                    <a href="#alur-metode">Alur Metode</a>
+                    <a href="#parameter">Parameter Uji</a>
+                    <a href="{{ url_for('fuzzy_method') }}">Rule Base</a>
+                    <a href="{{ url_for('guide') }}">Panduan</a>
+                </div>
+
+                <div class="landing-actions">
+                    <a class="btn btn-secondary" href="{{ url_for('dashboard') }}">Dashboard</a>
+                    <a class="btn btn-primary" href="{{ url_for('analyze_form') }}">
+                        <span>Mulai Analisis</span>
+                        {{ icon("arrow-right") }}
+                    </a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero-section">
+            <div class="container hero-grid">
+                <div>
+                    <div class="eyebrow-pill">
+                        {{ icon("method") }}
+                        <span>Sistem Pakar Fuzzy Mamdani</span>
+                    </div>
+                    <h1 class="hero-title">
+                        Identifikasi Faktor Penurunan Kinerja <span>Baterai Smartphone</span> Secara Terukur
+                    </h1>
+                    <p class="hero-desc">
+                        VoltCare mengolah empat kondisi operasional baterai menjadi persentase tingkat penurunan kinerja, pemetaan faktor penyebab dominan, serta rekomendasi penanganan berbasis {{ rule_count }} aturan inferensi Fuzzy Mamdani.
+                    </p>
+
+                    <div class="hero-cta">
+                        <a class="btn btn-primary btn-lg" href="{{ url_for('analyze_form') }}">
+                            {{ icon("analyze") }}
+                            <span>Jalankan Analisis Baterai</span>
+                        </a>
+                        <a class="btn btn-secondary btn-lg" href="{{ url_for('dashboard') }}">
+                            {{ icon("dashboard") }}
+                            <span>Buka Dashboard</span>
+                        </a>
+                    </div>
+
+                    <div class="hero-metrics">
+                        <div class="hero-metric">
+                            <strong>4 Variabel</strong>
+                            <span>Parameter input terukur</span>
+                        </div>
+                        <div class="hero-metric">
+                            <strong>{{ rule_count }} Rules</strong>
+                            <span>Basis aturan IF-THEN</span>
+                        </div>
+                        <div class="hero-metric">
+                            <strong>Centroid</strong>
+                            <span>Metode defuzzifikasi</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="telemetry-card" aria-label="Simulasi Ringkas Telemetri Baterai">
+                    <div class="telemetry-header">
+                        <span class="telemetry-title">Contoh Profil Diagnostik</span>
+                        <span class="badge badge-neutral">
+                            <span class="status-dot"></span>
+                            Mamdani Engine
+                        </span>
+                    </div>
+
+                    <div class="telemetry-rows">
+                        <div class="telemetry-row">
+                            <div class="telemetry-row-left">
+                                <span class="telemetry-icon-box">{{ icon("temperature") }}</span>
+                                <span>Suhu Baterai</span>
+                            </div>
+                            <span class="telemetry-val">33.0 &deg;C</span>
+                        </div>
+                        <div class="telemetry-row">
+                            <div class="telemetry-row-left">
+                                <span class="telemetry-icon-box">{{ icon("age") }}</span>
+                                <span>Usia Baterai</span>
+                            </div>
+                            <span class="telemetry-val">2.0 tahun</span>
+                        </div>
+                        <div class="telemetry-row">
+                            <div class="telemetry-row-left">
+                                <span class="telemetry-icon-box">{{ icon("usage") }}</span>
+                                <span>Intensitas Penggunaan</span>
+                            </div>
+                            <span class="telemetry-val">55 %</span>
+                        </div>
+                        <div class="telemetry-row">
+                            <div class="telemetry-row-left">
+                                <span class="telemetry-icon-box">{{ icon("cycles") }}</span>
+                                <span>Siklus Pengisian</span>
+                            </div>
+                            <span class="telemetry-val">600 siklus</span>
+                        </div>
+                    </div>
+
+                    <div class="telemetry-result-bar">
+                        <div>
+                            <small>Estimasi Penurunan Kinerja</small>
+                            <strong>50.00%</strong>
+                        </div>
+                        <span class="badge badge-sedang">Kategori: Sedang</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section-block" id="alur-metode">
+            <div class="container">
+                <div class="section-header">
+                    <p class="section-eyebrow">Arsitektur Sistem</p>
+                    <h2 class="section-title">Alur Kerja Sistematis Fuzzy Mamdani</h2>
+                    <p class="section-subtitle">
+                        Setiap data numerik yang dimasukkan diproses melalui empat tahapan inferensi logika fuzzy hingga menghasilkan keputusan yang transparan.
+                    </p>
+                </div>
+
+                <div class="pipeline-grid">
+                    <article class="pipeline-card">
+                        <span class="step-num">01</span>
+                        <h3>Fuzzifikasi Input</h3>
+                        <p>Mengubah nilai crisp suhu, usia, intensitas penggunaan, dan siklus pengisian ke derajat keanggotaan fungsi triangular (trimf).</p>
+                    </article>
+                    <article class="pipeline-card">
+                        <span class="step-num">02</span>
+                        <h3>Evaluasi 20 Rule</h3>
+                        <p>Mengevaluasi 20 aturan IF-THEN dengan operator AND berbasis nilai minimum untuk menentukan alpha-predikat tiap aturan aktif.</p>
+                    </article>
+                    <article class="pipeline-card">
+                        <span class="step-num">03</span>
+                        <h3>Agregasi Output</h3>
+                        <p>Menggabungkan himpunan fuzzy hasil inferensi pada tiga kategori penurunan kinerja: Rendah, Sedang, dan Tinggi.</p>
+                    </article>
+                    <article class="pipeline-card">
+                        <span class="step-num">04</span>
+                        <h3>Defuzzifikasi Centroid</h3>
+                        <p>Menghitung titik pusat kurva agregasi untuk menghasilkan persentase penurunan kinerja (0–100%) beserta rekomendasi.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="section-block" id="parameter">
+            <div class="container">
+                <div class="section-header">
+                    <p class="section-eyebrow">Variabel Antecedent</p>
+                    <h2 class="section-title">Empat Parameter Penentu Kondisi Baterai</h2>
+                    <p class="section-subtitle">
+                        Model menerima empat indikator utama yang secara langsung memengaruhi degradasi sel baterai lithium-ion pada smartphone.
+                    </p>
+                </div>
+
+                <div class="param-overview-grid">
+                    <article class="param-overview-card">
+                        <div class="param-icon-lg">{{ icon("temperature") }}</div>
+                        <div>
+                            <h3>Suhu Baterai</h3>
+                            <span class="range-tag">Rentang: 20 – 50 &deg;C (Dingin, Normal, Panas)</span>
+                            <p>Paparan panas berlebih mempercepat reaksi kimia internal dan menurunkan kapasitas retensi sel baterai.</p>
+                        </div>
+                    </article>
+                    <article class="param-overview-card">
+                        <div class="param-icon-lg">{{ icon("age") }}</div>
+                        <div>
+                            <h3>Usia Baterai</h3>
+                            <span class="range-tag">Rentang: 0 – 5 tahun (Baru, Sedang, Lama)</span>
+                            <p>Penuaan kalender menyebabkan peningkatan resistansi internal meskipun perangkat tidak digunakan secara intensif.</p>
+                        </div>
+                    </article>
+                    <article class="param-overview-card">
+                        <div class="param-icon-lg">{{ icon("usage") }}</div>
+                        <div>
+                            <h3>Intensitas Penggunaan</h3>
+                            <span class="range-tag">Rentang: 0 – 100% (Rendah, Sedang, Tinggi)</span>
+                            <p>Beban aplikasi berat dan durasi layar aktif yang tinggi memicu arus pengosongan daya lebih besar.</p>
+                        </div>
+                    </article>
+                    <article class="param-overview-card">
+                        <div class="param-icon-lg">{{ icon("cycles") }}</div>
+                        <div>
+                            <h3>Jumlah Siklus Pengisian</h3>
+                            <span class="range-tag">Rentang: 0 – 1500 siklus (Sedikit, Sedang, Banyak)</span>
+                            <p>Akumulasi pengisian penuh secara kumulatif mengurangi jumlah ion lithium aktif yang dapat disimpan baterai.</p>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="section-block">
+            <div class="container">
+                <div class="cta-banner">
+                    <div>
+                        <h2>Siap Menguji Kondisi Baterai Perangkat Anda?</h2>
+                        <p>Akses langsung ruang kerja analisis tanpa proses registrasi. Lihat skor penurunan, rule aktif, dan riwayat pengujian secara langsung.</p>
+                    </div>
+                    <div class="landing-actions">
+                        <a class="btn btn-primary btn-lg" href="{{ url_for('analyze_form') }}">
+                            <span>Buka Form Analisis</span>
+                            {{ icon("arrow-right") }}
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="landing-footer">
+        <div class="container landing-footer-inner">
+            <span>VoltCare — Sistem Identifikasi Faktor Penyebab Penurunan Kinerja Baterai Smartphone</span>
+            <span>Metode Fuzzy Mamdani &bull; Python, Flask &amp; scikit-fuzzy</span>
+        </div>
+    </footer>
+</body>
+</html>

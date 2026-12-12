@@ -1,0 +1,100 @@
+{% extends "base_app.html" %}
+{% from "_icons.html" import icon %}
+
+{% block title %}Panduan Parameter — VoltCare{% endblock %}
+{% block breadcrumb %}Panduan Parameter{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <p class="section-eyebrow">Dokumentasi Pengguna</p>
+        <h1>Panduan Pengukuran Parameter Baterai</h1>
+        <p>Penjelasan teknis cara menentukan nilai input yang akurat untuk analisis Fuzzy Mamdani pada smartphone.</p>
+    </div>
+    <a href="{{ url_for('analyze_form') }}" class="btn btn-primary">
+        {{ icon("analyze") }}
+        <span>Ke Form Analisis</span>
+    </a>
+</div>
+
+<div class="param-overview-grid" style="margin-bottom: 20px;">
+    <article class="card">
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+            <span class="param-icon-lg">{{ icon("temperature") }}</span>
+            <div>
+                <h2 class="card-title" style="margin: 0;">1. Suhu Baterai (20 – 50 &deg;C)</h2>
+                <span style="font-size: 12px; color: var(--muted);">Himpunan: Dingin, Normal, Panas</span>
+            </div>
+        </div>
+        <p style="font-size: 14px; color: var(--ink-soft); margin-top: 0;">
+            Suhu operasional sel baterai dapat dipantau melalui menu diagnostik bawaan perangkat atau aplikasi pemantau sensor baterai.
+        </p>
+        <ul class="clean-list">
+            <li><span><strong>20–27 &deg;C (Dingin):</strong> Perangkat dalam kondisi siaga di ruangan sejuk.</span></li>
+            <li><span><strong>25–37 &deg;C (Normal):</strong> Suhu kerja wajar saat pemakaian harian.</span></li>
+            <li><span><strong>35–50 &deg;C (Panas):</strong> Terjadi saat bermain gim berat, pengisian cepat, atau terpapar matahari.</span></li>
+        </ul>
+    </article>
+
+    <article class="card">
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+            <span class="param-icon-lg">{{ icon("age") }}</span>
+            <div>
+                <h2 class="card-title" style="margin: 0;">2. Usia Baterai (0 – 5 tahun)</h2>
+                <span style="font-size: 12px; color: var(--muted);">Himpunan: Baru, Sedang, Lama</span>
+            </div>
+        </div>
+        <p style="font-size: 14px; color: var(--ink-soft); margin-top: 0;">
+            Usia dihitung sejak baterai atau smartphone pertama kali diaktifkan dan digunakan secara rutin.
+        </p>
+        <ul class="clean-list">
+            <li><span><strong>0–1.5 tahun (Baru):</strong> Kapasitas kimia sel masih mendekati spesifikasi pabrik.</span></li>
+            <li><span><strong>1–3.5 tahun (Sedang):</strong> Mulai terjadi peningkatan resistansi internal secara bertahap.</span></li>
+            <li><span><strong>3–5 tahun (Lama):</strong> Penuaan kalender signifikan, penurunan daya tahan mulai terasa.</span></li>
+        </ul>
+    </article>
+
+    <article class="card">
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+            <span class="param-icon-lg">{{ icon("usage") }}</span>
+            <div>
+                <h2 class="card-title" style="margin: 0;">3. Intensitas Penggunaan (0 – 100%)</h2>
+                <span style="font-size: 12px; color: var(--muted);">Himpunan: Rendah, Sedang, Tinggi</span>
+            </div>
+        </div>
+        <p style="font-size: 14px; color: var(--ink-soft); margin-top: 0;">
+            Menggambarkan beban kerja harian smartphone berdasarkan durasi layar aktif dan jenis aplikasi yang dijalankan.
+        </p>
+        <ul class="clean-list">
+            <li><span><strong>0–40% (Rendah):</strong> Sekitar 20% untuk komunikasi dasar dan pesan singkat.</span></li>
+            <li><span><strong>30–75% (Sedang):</strong> Sekitar 55% untuk media sosial, peramban, dan streaming berkala.</span></li>
+            <li><span><strong>65–100% (Tinggi):</strong> Sekitar 85%+ untuk gim 3D, perekaman video, atau hotspot terus-menerus.</span></li>
+        </ul>
+    </article>
+
+    <article class="card">
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+            <span class="param-icon-lg">{{ icon("cycles") }}</span>
+            <div>
+                <h2 class="card-title" style="margin: 0;">4. Siklus Pengisian (0 – 1500 siklus)</h2>
+                <span style="font-size: 12px; color: var(--muted);">Himpunan: Sedikit, Sedang, Banyak</span>
+            </div>
+        </div>
+        <p style="font-size: 14px; color: var(--ink-soft); margin-top: 0;">
+            Satu siklus pengisian adalah jumlah kumulatif pengisian daya hingga mencapai total 100% kapasitas, bukan jumlah berapa kali mencolokkan charger.
+        </p>
+        <ul class="clean-list">
+            <li><span>Mengisi dari 50% ke 100% dihitung sebagai <strong>0.5 siklus</strong>.</span></li>
+            <li><span>Mengisi dari 20% ke 100% dihitung sebagai <strong>0.8 siklus</strong>.</span></li>
+            <li><span>Rentang 0–1500 digunakan sebagai batas atas analisis degradasi siklus tinggi.</span></li>
+        </ul>
+    </article>
+</div>
+
+<section class="card">
+    <h2 class="card-title">Catatan Akademis &amp; Batasan Sistem</h2>
+    <p style="margin: 0; font-size: 14px; color: var(--ink-soft);">
+        Sistem VoltCare mengidentifikasi faktor yang berpotensi berkontribusi terhadap penurunan kinerja baterai smartphone menggunakan inferensi Fuzzy Mamdani. Hasil analisis berfungsi sebagai pendukung keputusan awal dan bukan pengganti pengukuran perangkat keras laboratorium atau diagnosis teknisi resmi.
+    </p>
+</section>
+{% endblock %}

@@ -1,0 +1,104 @@
+{% from "_icons.html" import icon %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}VoltCare — Sistem Analisis Baterai Fuzzy Mamdani{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="app-sidebar">
+            <div>
+                <a class="brand" href="{{ url_for('landing') }}">
+                    <span class="brand-mark">{{ icon("logo") }}</span>
+                    <span>
+                        VoltCare
+                        <span class="brand-sub">Battery Diagnostics</span>
+                    </span>
+                </a>
+
+                <nav class="sidebar-nav" aria-label="Menu Utama">
+                    <div class="nav-section-label">Ruang Kerja</div>
+                    <a class="nav-item {{ 'active' if active_page == 'dashboard' else '' }}" href="{{ url_for('dashboard') }}">
+                        {{ icon("dashboard") }}
+                        <span>Dashboard</span>
+                    </a>
+                    <a class="nav-item {{ 'active' if active_page == 'analisis' else '' }}" href="{{ url_for('analyze_form') }}">
+                        {{ icon("analyze") }}
+                        <span>Analisis Baterai</span>
+                    </a>
+                    <a class="nav-item {{ 'active' if active_page == 'riwayat' else '' }}" href="{{ url_for('history') }}">
+                        {{ icon("history") }}
+                        <span>Riwayat Pengujian</span>
+                    </a>
+
+                    <div class="nav-section-label" style="margin-top: 12px;">Referensi Model</div>
+                    <a class="nav-item {{ 'active' if active_page == 'metode' else '' }}" href="{{ url_for('fuzzy_method') }}">
+                        {{ icon("method") }}
+                        <span>Model &amp; Rule Fuzzy</span>
+                    </a>
+                    <a class="nav-item {{ 'active' if active_page == 'panduan' else '' }}" href="{{ url_for('guide') }}">
+                        {{ icon("guide") }}
+                        <span>Panduan Parameter</span>
+                    </a>
+                </nav>
+            </div>
+
+            <div class="sidebar-footer">
+                <strong>Mesin Inferensi Aktif</strong>
+                Fuzzy Mamdani (20 Aturan) dengan operator MIN dan defuzzifikasi Centroid.
+                <div style="margin-top: 10px;">
+                    <a href="{{ url_for('landing') }}" class="btn btn-secondary btn-sm" style="width: 100%;">Halaman Utama</a>
+                </div>
+            </div>
+        </aside>
+
+        <div class="workspace-main">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button type="button" class="mobile-menu-btn" id="mobile-menu-toggle" aria-label="Buka menu navigasi">
+                        {{ icon("menu") }}
+                    </button>
+                    <div class="breadcrumb">
+                        VoltCare / <strong>{% block breadcrumb %}Dashboard{% endblock %}</strong>
+                    </div>
+                </div>
+                <div class="landing-actions">
+                    <a href="{{ url_for('analyze_form') }}" class="btn btn-primary btn-sm">
+                        {{ icon("analyze") }}
+                        <span>Mulai Analisis</span>
+                    </a>
+                </div>
+            </header>
+
+            <main class="workspace-content">
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            var toggle = document.getElementById("mobile-menu-toggle");
+            var sidebar = document.getElementById("app-sidebar");
+            if (toggle && sidebar) {
+                toggle.addEventListener("click", function () {
+                    sidebar.classList.toggle("open");
+                });
+                document.addEventListener("click", function (event) {
+                    if (
+                        sidebar.classList.contains("open") &&
+                        !sidebar.contains(event.target) &&
+                        !toggle.contains(event.target)
+                    ) {
+                        sidebar.classList.remove("open");
+                    }
+                });
+            }
+        })();
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

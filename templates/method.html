@@ -1,0 +1,117 @@
+{% extends "base_app.html" %}
+{% from "_icons.html" import icon %}
+
+{% block title %}Model &amp; Rule Fuzzy Mamdani — VoltCare{% endblock %}
+{% block breadcrumb %}Model &amp; Rule Fuzzy{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <p class="section-eyebrow">Transparansi Algoritma</p>
+        <h1>Model Matematis &amp; 20 Aturan Fuzzy Mamdani</h1>
+        <p>Visualisasi fungsi keanggotaan triangular (trimf) serta daftar lengkap basis aturan IF-THEN yang digunakan sistem.</p>
+    </div>
+    <a href="{{ url_for('analyze_form') }}" class="btn btn-primary">
+        {{ icon("analyze") }}
+        <span>Uji Model Sekarang</span>
+    </a>
+</div>
+
+{% set palette = ["#059669", "#0284c7", "#dc2626"] %}
+
+<section class="mf-grid" aria-label="Grafik Fungsi Keanggotaan">
+    {% for key, spec in membership_specs.items() %}
+        {% set min_x = spec.range[0] %}
+        {% set max_x = spec.range[1] %}
+        {% set span = max_x - min_x %}
+        <article class="card mf-card">
+            <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px;">
+                <h2 class="card-title" style="margin: 0;">{{ spec.label }}</h2>
+                <span class="mono" style="font-size: 12px; color: var(--muted);">{{ min_x }} – {{ max_x }} {{ spec.unit }}</span>
+            </div>
+
+            <svg viewBox="0 0 360 148" role="img" aria-label="Kurva fungsi keanggotaan {{ spec.label }}">
+                <!-- Grid & Axes -->
+                <line x1="32" y1="16" x2="32" y2="118" stroke="#cbd5e1" stroke-width="1"/>
+                <line x1="32" y1="118" x2="340" y2="118" stroke="#cbd5e1" stroke-width="1"/>
+                <line x1="32" y1="67" x2="340" y2="67" stroke="#e2e8f0" stroke-dasharray="3 3" stroke-width="1"/>
+                <line x1="32" y1="16" x2="340" y2="16" stroke="#e2e8f0" stroke-dasharray="3 3" stroke-width="1"/>
+
+                <text x="26" y="20" text-anchor="end" font-size="10" fill="#64748b" font-family="monospace">1.0</text>
+                <text x="26" y="70" text-anchor="end" font-size="10" fill="#64748b" font-family="monospace">0.5</text>
+                <text x="26" y="121" text-anchor="end" font-size="10" fill="#64748b" font-family="monospace">0.0</text>
+
+                <text x="32" y="136" text-anchor="start" font-size="10" fill="#64748b" font-family="monospace">{{ min_x }}</text>
+                <text x="186" y="136" text-anchor="middle" font-size="10" fill="#64748b" font-family="monospace">{{ ((min_x + max_x) / 2)|round(1) }}</text>
+                <text x="340" y="136" text-anchor="end" font-size="10" fill="#64748b" font-family="monospace">{{ max_x }}</text>
+
+                {% for term_name, pts in spec.terms.items() %}
+                    {% set color = palette[loop.index0 % 3] %}
+                    {% set x1 = 32 + ((pts[0] - min_x) / span) * 308 %}
+                    {% set x2 = 32 + ((pts[1] - min_x) / span) * 308 %}
+                    {% set x3 = 32 + ((pts[2] - min_x) / span) * 308 %}
+                    <polygon
+                        points="{{ '%.1f'|format(x1) }},118 {{ '%.1f'|format(x2) }},16 {{ '%.1f'|format(x3) }},118"
+                        fill="{{ color }}"
+                        fill-opacity="0.10"
+                    />
+                    <polyline
+                        points="{{ '%.1f'|format(x1) }},118 {{ '%.1f'|format(x2) }},16 {{ '%.1f'|format(x3) }},118"
+                        fill="none"
+                        stroke="{{ color }}"
+                        stroke-width="2.2"
+                        stroke-linejoin="round"
+                    />
+                {% endfor %}
+            </svg>
+
+            <div class="mf-legend">
+                {% for term_name, pts in spec.terms.items() %}
+                    {% set color = palette[loop.index0 % 3] %}
+                    <span class="legend-item">
+                        <span class="legend-swatch" style="background: {{ color }};"></span>
+                        <span>{{ term_name|capitalize }} <span class="mono" style="color: var(--muted);">({{ pts[0] }}, {{ pts[1] }}, {{ pts[2] }})</span></span>
+                    </span>
+                {% endfor %}
+            </div>
+        </article>
+    {% endfor %}
+</section>
+
+<section class="card">
+    <h2 class="card-title">Basis Aturan Fuzzy Mamdani (20 Rule IF-THEN)</h2>
+    <p class="card-subtitle">Seluruh aturan dievaluasi dengan operator konjungsi AND (Minimum) dan defuzzifikasi Centroid.</p>
+
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Suhu Baterai</th>
+                    <th>Usia Baterai</th>
+                    <th>Intensitas Penggunaan</th>
+                    <th>Siklus Pengisian</th>
+                    <th>Penurunan Kinerja (Output)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r_id, t, a, u, c, out in rule_specs %}
+                    <tr>
+                        <td class="mono"><strong>R{{ "%02d"|format(r_id) }}</strong></td>
+                        <td>{{ t|capitalize }}</td>
+                        <td>{{ a|capitalize }}</td>
+                        <td>{{ u|capitalize }}</td>
+                        <td>{{ c|capitalize }}</td>
+                        <td>
+                            <span class="badge badge-{{ out }}">
+                                <span class="status-dot"></span>
+                                {{ out|capitalize }}
+                            </span>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

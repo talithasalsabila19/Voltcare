@@ -1,0 +1,220 @@
+{% extends "base_app.html" %}
+{% from "_icons.html" import icon %}
+
+{% block title %}Hasil Analisis #{{ record.id }} — VoltCare{% endblock %}
+{% block breadcrumb %}Hasil Analisis #{{ record.id }}{% endblock %}
+
+{% block content %}
+<div class="page-header no-print">
+    <div>
+        <p class="section-eyebrow">Laporan Diagnostik</p>
+        <h1>Hasil Identifikasi Penurunan Kinerja</h1>
+        <p>Perangkat: <strong>{{ record.device_label }}</strong> &bull; Diuji pada {{ record.created_at }}</p>
+    </div>
+    <div class="landing-actions">
+        <button type="button" class="btn btn-secondary" onclick="window.print()">Cetak Laporan</button>
+        <a href="{{ url_for('analyze_form') }}" class="btn btn-primary">
+            {{ icon("analyze") }}
+            <span>Analisis Baru</span>
+        </a>
+    </div>
+</div>
+
+{% set circumference = 326.73 %}
+{% set dash_offset = circumference - (circumference * (result.output_value / 100.0)) %}
+
+<section class="card result-hero-card">
+    <div class="gauge-wrap" aria-label="Skor penurunan kinerja {{ '%.2f'|format(result.output_value) }} persen">
+        <svg class="gauge-svg" viewBox="0 0 120 120">
+            <circle class="gauge-track" cx="60" cy="60" r="52"></circle>
+            <circle
+                class="gauge-fill gauge-fill-{{ result.category|lower }}"
+                cx="60"
+                cy="60"
+                r="52"
+                stroke-dasharray="{{ circumference }}"
+                stroke-dashoffset="{{ '%.2f'|format(dash_offset) }}"
+            ></circle>
+        </svg>
+        <div class="gauge-center">
+            <strong>{{ "%.1f"|format(result.output_value) }}%</strong>
+            <span>Penurunan</span>
+        </div>
+    </div>
+
+    <div class="result-summary-meta">
+        <span class="badge badge-{{ result.category|lower }}">
+            <span class="status-dot"></span>
+            Kategori {{ result.category }}
+        </span>
+        <h2>Tingkat Penurunan Kinerja: {{ "%.2f"|format(result.output_value) }}%</h2>
+        <p>
+            {% if result.category == "Rendah" %}
+                Kondisi baterai berada dalam rentang penurunan rendah (0–40%). Performa sel baterai masih terjaga dengan baik.
+            {% elif result.category == "Sedang" %}
+                Kondisi baterai berada dalam rentang penurunan sedang (&gt;40–70%). Diperlukan penyesuaian pola penggunaan agar degradasi tidak meningkat.
+            {% else %}
+                Kondisi baterai berada dalam rentang penurunan tinggi (&gt;70–100%). Terindikasi beban faktor risiko yang kuat terhadap kinerja baterai.
+            {% endif %}
+        </p>
+    </div>
+
+    <div style="display: grid; gap: 8px; text-align: right;">
+        <span style="font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em;">Defuzzifikasi</span>
+        <strong class="mono" style="font-size: 16px;">Centroid</strong>
+        <span style="font-size: 12px; color: var(--muted);">
+            {{ result.active_rule_count if result.active_rule_count is defined else result.rule_count }} / {{ result.rule_count }} aturan aktif
+        </span>
+    </div>
+</section>
+
+<section class="input-pill-row" aria-label="Ringkasan Parameter Input">
+    <div class="input-pill">
+        <span>Suhu Baterai</span>
+        <strong>{{ "%.1f"|format(result.inputs.temperature) }} &deg;C</strong>
+    </div>
+    <div class="input-pill">
+        <span>Usia Baterai</span>
+        <strong>{{ "%.1f"|format(result.inputs.battery_age) }} tahun</strong>
+    </div>
+    <div class="input-pill">
+        <span>Intensitas Penggunaan</span>
+        <strong>{{ "%.0f"|format(result.inputs.usage_intensity) }}%</strong>
+    </div>
+    <div class="input-pill">
+        <span>Siklus Pengisian</span>
+        <strong>{{ "%.0f"|format(result.inputs.charging_cycles) }} siklus</strong>
+    </div>
+</section>
+
+<div class="grid-2" style="margin-bottom: 20px;">
+    <section class="card">
+        <h2 class="card-title">Faktor yang Berpotensi Berkontribusi</h2>
+        <p class="card-subtitle">Variabel dengan derajat keanggotaan risiko dominan (&mu; &ge; 0.50).</p>
+        <ul class="clean-list">
+            {% for factor in result.factors %}
+                <li>
+                    <span style="color: var(--accent); margin-top: 2px;">{{ icon("alert") }}</span>
+                    <span>{{ factor }}</span>
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <section class="card">
+        <h2 class="card-title">Rekomendasi Penanganan</h2>
+        <p class="card-subtitle">Langkah mitigasi yang disarankan berdasarkan faktor teridentifikasi.</p>
+        <ul class="clean-list">
+            {% for rec in result.recommendations %}
+                <li>
+                    <span style="color: var(--low); margin-top: 2px;">{{ icon("check") }}</span>
+                    <span>{{ rec }}</span>
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+</div>
+
+<section class="card" style="margin-bottom: 20px;">
+    <h2 class="card-title">Tahap 1: Fuzzifikasi (Derajat Keanggotaan Input)</h2>
+    <p class="card-subtitle">Pemetaan nilai numerik input ke dalam himpunan fuzzy masing-masing variabel (skala 0.00 – 1.00).</p>
+
+    <div class="membership-cards">
+        <div class="membership-box">
+            <h4>Suhu Baterai</h4>
+            {% for name, value in result.memberships.temperature.items() %}
+                <div class="bar-row">
+                    <div class="bar-label">
+                        <span>{{ name|capitalize }}</span>
+                        <strong class="mono">{{ "%.2f"|format(value) }}</strong>
+                    </div>
+                    <div class="bar-track">
+                        <div class="bar-fill" style="width: {{ (value * 100)|round(1) }}%;"></div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="membership-box">
+            <h4>Usia Baterai</h4>
+            {% for name, value in result.memberships.battery_age.items() %}
+                <div class="bar-row">
+                    <div class="bar-label">
+                        <span>{{ name|capitalize }}</span>
+                        <strong class="mono">{{ "%.2f"|format(value) }}</strong>
+                    </div>
+                    <div class="bar-track">
+                        <div class="bar-fill" style="width: {{ (value * 100)|round(1) }}%;"></div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="membership-box">
+            <h4>Intensitas Penggunaan</h4>
+            {% for name, value in result.memberships.usage_intensity.items() %}
+                <div class="bar-row">
+                    <div class="bar-label">
+                        <span>{{ name|capitalize }}</span>
+                        <strong class="mono">{{ "%.2f"|format(value) }}</strong>
+                    </div>
+                    <div class="bar-track">
+                        <div class="bar-fill" style="width: {{ (value * 100)|round(1) }}%;"></div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="membership-box">
+            <h4>Siklus Pengisian</h4>
+            {% for name, value in result.memberships.charging_cycles.items() %}
+                <div class="bar-row">
+                    <div class="bar-label">
+                        <span>{{ name|capitalize }}</span>
+                        <strong class="mono">{{ "%.2f"|format(value) }}</strong>
+                    </div>
+                    <div class="bar-track">
+                        <div class="bar-fill" style="width: {{ (value * 100)|round(1) }}%;"></div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% if result.active_rules %}
+        <h3 style="margin: 0 0 6px; font-size: 16px;">Tahap 2: Inferensi Mamdani (Aturan Aktif &amp; Alpha-Predikat)</h3>
+        <p class="card-subtitle">Aturan IF-THEN dengan nilai &alpha;-predikat &gt; 0 menggunakan operator AND (Minimum).</p>
+
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Rule</th>
+                        <th>Suhu</th>
+                        <th>Usia</th>
+                        <th>Penggunaan</th>
+                        <th>Siklus</th>
+                        <th>Output</th>
+                        <th>&alpha;-Predikat</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in result.active_rules %}
+                        <tr>
+                            <td class="mono"><strong>R{{ "%02d"|format(r.id) }}</strong></td>
+                            <td>{{ r.temperature|capitalize }}</td>
+                            <td>{{ r.battery_age|capitalize }}</td>
+                            <td>{{ r.usage_intensity|capitalize }}</td>
+                            <td>{{ r.charging_cycles|capitalize }}</td>
+                            <td>
+                                <span class="badge badge-{{ r.output }}">{{ r.output|capitalize }}</span>
+                            </td>
+                            <td class="mono"><strong>{{ "%.3f"|format(r.alpha) }}</strong></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

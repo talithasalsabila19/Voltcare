@@ -1,0 +1,265 @@
+{% extends "base_app.html" %}
+{% from "_icons.html" import icon %}
+
+{% block title %}Analisis Baterai — VoltCare{% endblock %}
+{% block breadcrumb %}Analisis Baterai{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <p class="section-eyebrow">Diagnostik Fuzzy Mamdani</p>
+        <h1>Analisis Kondisi Baterai Smartphone</h1>
+        <p>Masukkan keempat parameter operasional baterai atau pilih skenario simulasi untuk melihat hasil inferensi.</p>
+    </div>
+    <a href="{{ url_for('guide') }}" class="btn btn-secondary">
+        {{ icon("guide") }}
+        <span>Panduan Pengukuran</span>
+    </a>
+</div>
+
+<div class="preset-bar">
+    <div style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600;">
+        {{ icon("sliders") }}
+        <span>Isi Cepat Skenario Uji:</span>
+    </div>
+    <div class="preset-buttons">
+        <a href="{{ url_for('analyze_form', preset='baik') }}" class="btn btn-sm {{ 'btn-primary' if active_preset == 'baik' else 'btn-secondary' }}">Kondisi Baik</a>
+        <a href="{{ url_for('analyze_form', preset='sedang') }}" class="btn btn-sm {{ 'btn-primary' if active_preset == 'sedang' else 'btn-secondary' }}">Kondisi Sedang</a>
+        <a href="{{ url_for('analyze_form', preset='buruk') }}" class="btn btn-sm {{ 'btn-primary' if active_preset == 'buruk' else 'btn-secondary' }}">Kondisi Buruk</a>
+        <a href="{{ url_for('analyze_form') }}" class="btn btn-sm btn-ghost">Reset</a>
+    </div>
+</div>
+
+<section class="card">
+    {% if error %}
+        <div class="alert-error" role="alert">
+            {{ icon("alert") }}
+            <span>{{ error }}</span>
+        </div>
+    {% endif %}
+
+    <form action="{{ url_for('analyze') }}" method="post">
+        <div class="device-field">
+            <label class="field-label" for="device_label">Label Perangkat / Sampel Uji (Opsional)</label>
+            <input
+                id="device_label"
+                name="device_label"
+                type="text"
+                class="text-input"
+                maxlength="60"
+                value="{{ form_data.device_label if form_data and form_data.device_label else '' }}"
+                placeholder="Contoh: Perangkat Uji Lab 01 atau Smartphone Utama"
+            >
+        </div>
+
+        <div class="param-form-grid">
+            <!-- Suhu Baterai -->
+            <div class="param-input-card">
+                <div class="param-input-head">
+                    <div class="param-input-title">
+                        <span class="telemetry-icon-box">{{ icon("temperature") }}</span>
+                        <div>
+                            <strong>Suhu Baterai</strong>
+                            <span>Rentang: 20 – 50 &deg;C</span>
+                        </div>
+                    </div>
+                    <div class="number-input-wrap">
+                        <input
+                            id="temperature"
+                            name="temperature"
+                            type="number"
+                            min="20"
+                            max="50"
+                            step="0.1"
+                            value="{{ form_data.temperature if form_data and form_data.temperature else '31' }}"
+                            required
+                        >
+                        <span>&deg;C</span>
+                    </div>
+                </div>
+                <input
+                    id="temperature_slider"
+                    type="range"
+                    class="range-slider"
+                    min="20"
+                    max="50"
+                    step="0.5"
+                    value="{{ form_data.temperature if form_data and form_data.temperature else '31' }}"
+                    aria-label="Slider suhu baterai"
+                >
+                <div class="range-scale">
+                    <span>20&deg;C (Dingin)</span>
+                    <span>31&deg;C (Normal)</span>
+                    <span>50&deg;C (Panas)</span>
+                </div>
+                <p class="param-help">Gunakan suhu baterai atau bodi perangkat saat kondisi operasional normal maupun beban kerja tinggi.</p>
+            </div>
+
+            <!-- Usia Baterai -->
+            <div class="param-input-card">
+                <div class="param-input-head">
+                    <div class="param-input-title">
+                        <span class="telemetry-icon-box">{{ icon("age") }}</span>
+                        <div>
+                            <strong>Usia Baterai</strong>
+                            <span>Rentang: 0 – 5 tahun</span>
+                        </div>
+                    </div>
+                    <div class="number-input-wrap">
+                        <input
+                            id="battery_age"
+                            name="battery_age"
+                            type="number"
+                            min="0"
+                            max="5"
+                            step="0.1"
+                            value="{{ form_data.battery_age if form_data and form_data.battery_age else '1.5' }}"
+                            required
+                        >
+                        <span>thn</span>
+                    </div>
+                </div>
+                <input
+                    id="battery_age_slider"
+                    type="range"
+                    class="range-slider"
+                    min="0"
+                    max="5"
+                    step="0.1"
+                    value="{{ form_data.battery_age if form_data and form_data.battery_age else '1.5' }}"
+                    aria-label="Slider usia baterai"
+                >
+                <div class="range-scale">
+                    <span>0 thn (Baru)</span>
+                    <span>2.25 thn (Sedang)</span>
+                    <span>5 thn (Lama)</span>
+                </div>
+                <p class="param-help">Hitung durasi pemakaian sejak baterai atau smartphone pertama kali diaktifkan.</p>
+            </div>
+
+            <!-- Intensitas Penggunaan -->
+            <div class="param-input-card">
+                <div class="param-input-head">
+                    <div class="param-input-title">
+                        <span class="telemetry-icon-box">{{ icon("usage") }}</span>
+                        <div>
+                            <strong>Intensitas Penggunaan</strong>
+                            <span>Rentang: 0 – 100 %</span>
+                        </div>
+                    </div>
+                    <div class="number-input-wrap">
+                        <input
+                            id="usage_intensity"
+                            name="usage_intensity"
+                            type="number"
+                            min="0"
+                            max="100"
+                            step="1"
+                            value="{{ form_data.usage_intensity if form_data and form_data.usage_intensity else '50' }}"
+                            required
+                        >
+                        <span>%</span>
+                    </div>
+                </div>
+                <input
+                    id="usage_intensity_slider"
+                    type="range"
+                    class="range-slider"
+                    min="0"
+                    max="100"
+                    step="1"
+                    value="{{ form_data.usage_intensity if form_data and form_data.usage_intensity else '50' }}"
+                    aria-label="Slider intensitas penggunaan"
+                >
+                <div class="range-scale">
+                    <span>0% (Ringan)</span>
+                    <span>52.5% (Sedang)</span>
+                    <span>100% (Berat)</span>
+                </div>
+                <p class="param-help">Perkiraan beban harian: ~20% untuk penggunaan ringan, ~55% sedang, dan ~85%+ untuk beban berat.</p>
+            </div>
+
+            <!-- Siklus Pengisian -->
+            <div class="param-input-card">
+                <div class="param-input-head">
+                    <div class="param-input-title">
+                        <span class="telemetry-icon-box">{{ icon("cycles") }}</span>
+                        <div>
+                            <strong>Jumlah Siklus Pengisian</strong>
+                            <span>Rentang: 0 – 1500 siklus</span>
+                        </div>
+                    </div>
+                    <div class="number-input-wrap">
+                        <input
+                            id="charging_cycles"
+                            name="charging_cycles"
+                            type="number"
+                            min="0"
+                            max="1500"
+                            step="1"
+                            value="{{ form_data.charging_cycles if form_data and form_data.charging_cycles else '500' }}"
+                            required
+                        >
+                        <span>siklus</span>
+                    </div>
+                </div>
+                <input
+                    id="charging_cycles_slider"
+                    type="range"
+                    class="range-slider"
+                    min="0"
+                    max="1500"
+                    step="10"
+                    value="{{ form_data.charging_cycles if form_data and form_data.charging_cycles else '500' }}"
+                    aria-label="Slider siklus pengisian"
+                >
+                <div class="range-scale">
+                    <span>0 (Sedikit)</span>
+                    <span>700 (Sedang)</span>
+                    <span>1500 (Banyak)</span>
+                </div>
+                <p class="param-help">Akumulasi total pengisian daya 100% secara kumulatif. Lihat menu Kesehatan Baterai jika tersedia.</p>
+            </div>
+        </div>
+
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+            <span style="font-size: 13px; color: var(--muted);">
+                Hasil analisis akan dihitung menggunakan 20 aturan Fuzzy Mamdani dan otomatis tersimpan ke riwayat.
+            </span>
+            <button class="btn btn-primary btn-lg" type="submit">
+                {{ icon("analyze") }}
+                <span>Proses Analisis Fuzzy</span>
+            </button>
+        </div>
+    </form>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    (function () {
+        var pairs = [
+            ["temperature", "temperature_slider"],
+            ["battery_age", "battery_age_slider"],
+            ["usage_intensity", "usage_intensity_slider"],
+            ["charging_cycles", "charging_cycles_slider"]
+        ];
+
+        pairs.forEach(function (pair) {
+            var numInput = document.getElementById(pair[0]);
+            var slider = document.getElementById(pair[1]);
+            if (!numInput || !slider) return;
+
+            slider.addEventListener("input", function () {
+                numInput.value = slider.value;
+            });
+
+            numInput.addEventListener("input", function () {
+                if (numInput.value !== "") {
+                    slider.value = numInput.value;
+                }
+            });
+        });
+    })();
+</script>
+{% endblock %}

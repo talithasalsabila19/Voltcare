@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Identifikasi Kinerja Baterai Smartphone</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <main class="page-shell">
+        <header class="hero">
+            <p class="eyebrow">Analisis Fuzzy Mamdani</p>
+            <h1>Sistem Identifikasi Faktor Penyebab Penurunan Kinerja Baterai Smartphone</h1>
+            <p>Analisis Faktor Penurunan Kinerja Menggunakan Fuzzy Mamdani</p>
+        </header>
+
+        <section class="card form-card" aria-labelledby="form-title">
+            <h2 id="form-title">Masukkan Kondisi Baterai</h2>
+
+            {% if error %}
+                <div class="alert alert-error" role="alert">{{ error }}</div>
+            {% endif %}
+
+            <form action="{{ url_for('analyze') }}" method="post">
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="temperature">Suhu Baterai (&deg;C)</label>
+                        <input id="temperature" name="temperature" type="number" min="20" max="50" step="0.1"
+                               value="{{ form_data.temperature if form_data else '' }}" placeholder="Contoh: 40" required>
+                        <small class="field-help"><strong>Rentang: 20-50&deg;C.</strong> Masukkan suhu baterai atau smartphone saat ini.</small>
+                    </div>
+
+                    <div class="field">
+                        <label for="battery_age">Usia Baterai (tahun)</label>
+                        <input id="battery_age" name="battery_age" type="number" min="0" max="5" step="0.1"
+                               value="{{ form_data.battery_age if form_data else '' }}" placeholder="Contoh: 3" required>
+                        <small class="field-help"><strong>Rentang: 0-5 tahun.</strong> Hitung sejak baterai atau smartphone pertama kali digunakan.</small>
+                    </div>
+
+                    <div class="field">
+                        <label for="usage_intensity">Intensitas Penggunaan (%)</label>
+                        <input id="usage_intensity" name="usage_intensity" type="number" min="0" max="100" step="1"
+                               value="{{ form_data.usage_intensity if form_data else '' }}" placeholder="Contoh: 85" required>
+                        <small class="field-help"><strong>Rentang: 0-100%.</strong> Perkiraan tingkat penggunaan harian, misalnya 20% ringan, 55% sedang, dan 85% berat.</small>
+                    </div>
+
+                    <div class="field">
+                        <label for="charging_cycles">Jumlah Siklus Pengisian</label>
+                        <input id="charging_cycles" name="charging_cycles" type="number" min="0" max="1500" step="1"
+                               value="{{ form_data.charging_cycles if form_data else '' }}" placeholder="Contoh: 1000" required>
+                        <small class="field-help"><strong>Rentang: 0-1500 siklus.</strong> Satu siklus adalah total pengisian daya sebesar 100%, misalnya 20% + 30% + 50%. Nilai dapat dilihat pada menu baterai atau aplikasi perangkat jika tersedia.</small>
+                    </div>
+                </div>
+
+                <button class="primary-button" type="submit">Analisis Baterai</button>
+            </form>
+        </section>
+    </main>
+</body>
+</html>
